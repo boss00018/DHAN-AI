@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DHAN AI - AI Financial Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a365d;
+            --secondary: #2d3748;
+            --accent: #3182ce;
+            --success: #38a169;
+            --warning: #d69e2e;
+            --danger: #e53e3e;
+            --light: #f7fafc;
+            --dark: #1a202c;
+            --border: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(-45deg, #1e3c72, #2a5298, #0f4c75, #3282b8);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+            min-height: 100vh;
+            color: var(--dark);
+            position: relative;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        body.dark-theme {
+            background: linear-gradient(-45deg, #0f0f23, #1a1a2e, #16213e, #0f3460);
+        }
+
+        body.light-theme {
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: floatUp 20s infinite linear;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        .particle:nth-child(1) { width: 6px; height: 6px; left: 10%; animation-delay: 0s; }
+        .particle:nth-child(2) { width: 8px; height: 8px; left: 20%; animation-delay: 3s; }
+        .particle:nth-child(3) { width: 4px; height: 4px; left: 30%; animation-delay: 6s; }
+        .particle:nth-child(4) { width: 7px; height: 7px; left: 40%; animation-delay: 9s; }
+        .particle:nth-child(5) { width: 5px; height: 5px; left: 50%; animation-delay: 12s; }
+        .particle:nth-child(6) { width: 9px; height: 9px; left: 60%; animation-delay: 15s; }
+        .particle:nth-child(7) { width: 4px; height: 4px; left: 70%; animation-delay: 18s; }
+        .particle:nth-child(8) { width: 6px; height: 6px; left: 80%; animation-delay: 21s; }
+        .particle:nth-child(9) { width: 5px; height: 5px; left: 90%; animation-delay: 24s; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg) scale(0); opacity: 0; }
+            5% { opacity: 1; transform: scale(1); }
+            95% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg) scale(0); opacity: 0; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 1rem;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .chat-container {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(25px);
+            border-radius: 24px;
+            box-shadow: 
+                0 32px 64px rgba(0,0,0,0.15),
+                0 0 0 1px rgba(255,255,255,0.1),
+                inset 0 1px 0 rgba(255,255,255,0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideIn 0.8s ease-out;
+            position: relative;
+        }
+
+        .chat-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .chat-header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .header-content {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: rgba(255,255,255,0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .control-label {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            margin-right: 0.3rem;
+        }
+
+        .chat-header i {
+            font-size: 1.5rem;
+        }
+
+        .user-type-selector {
+            background: rgba(255,255,255,0.9);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: var(--primary);
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 1rem 1.5rem;
+            border-radius: 18px;
+            word-wrap: break-word;
+            animation: messageSlide 0.3s ease-out;
+        }
+
+        @keyframes messageSlide {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .user-message {
+            background: var(--accent);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+        }
+
+        .ai-message {
+            background: var(--light);
+            color: var(--dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .message-info {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .model-badge {
+            background: var(--secondary);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.7rem;
+        }
+
+        .model-badge.gemini { background: linear-gradient(135deg, #4285f4, #34a853); }
+        .model-badge.granite { background: linear-gradient(135deg, #1e3c72, #2a5298); }
+        .model-badge.auto { background: linear-gradient(135deg, #667eea, #764ba2); }
+
+        .chat-input-container {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            position: relative;
+        }
+
+        .quick-suggestions-bar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .quick-suggestion {
+            background: rgba(50, 130, 184, 0.1);
+            color: var(--accent);
+            padding: 0.4rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            border: 1px solid rgba(50, 130, 184, 0.2);
+        }
+
+        .quick-suggestion:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            resize: none;
+            min-height: 50px;
+            max-height: 120px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--accent), #2c5aa0);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .send-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .send-btn:hover::before {
+            left: 100%;
+        }
+
+        .send-btn:hover {
+            background: #2c5aa0;
+            transform: translateY(-2px);
+        }
+
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--secondary);
+            font-style: italic;
+            padding: 1rem 1.5rem;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.2rem;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #1e3c72;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: var(--secondary);
+            padding: 2rem;
+            max-width: 100%;
+        }
+
+        .welcome-header {
+            margin-bottom: 2rem;
+        }
+
+        .ai-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--accent), #2c5aa0);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: white;
+            box-shadow: 0 10px 30px rgba(50, 130, 184, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .welcome-message h3 {
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .welcome-message p {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 1.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .feature-card:hover::before {
+            left: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 25px rgba(50, 130, 184, 0.15);
+        }
+
+        .feature-card i {
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .feature-card span {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .quick-suggestions {
+            margin: 2rem 0;
+        }
+
+        .quick-suggestions h4 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .suggestion-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .pill {
+            background: rgba(50, 130, 184, 0.1);
+            color: var(--accent);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(50, 130, 184, 0.2);
+        }
+
+        .pill:hover {
+            background: var(--accent);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .mode-controls {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .mode-btn {
+            background: linear-gradient(135deg, var(--accent), #2c5aa0);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(50, 130, 184, 0.3);
+        }
+
+        .alternate-controls {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .mode-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            z-index: 1000;
+        }
+
+        .compare-mode .chat-messages {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .compare-mode .message {
+            max-width: 100%;
+        }
+
+        .basic-mode .quick-actions {
+            display: none;
+        }
+
+        .basic-mode .chat-header small {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .header h1 { font-size: 2rem; }
+            .message { max-width: 90%; }
+            .compare-mode .chat-messages { grid-template-columns: 1fr; }
+            .header-controls { justify-content: center; width: 100%; }
+            .control-group { margin: 0.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-chart-line"></i> DHAN AI</h1>
+            <p>Your AI-Powered Financial Assistant</p>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                <i class="fas fa-robot"></i>
+                <div class="header-content">
+                    <h3>Financial Assistant</h3>
+                    <small>Ask me about NSE/BSE stocks, Indian mutual funds, SIPs, or rupee budgeting</small>
+                </div>
+                <div class="header-controls">
+                    <button id="themeToggle" class="quick-btn" onclick="toggleTheme()" title="Switch Theme">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div class="control-group">
+                        <span class="control-label">AI:</span>
+                        <select id="modelSelector" class="user-type-selector">
+                            <option value="auto">🤖 Auto</option>
+                            <option value="gemini">💎 Gemini</option>
+                            <option value="granite">🏗️ Granite</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <span class="control-label">User:</span>
+                        <select id="userType" class="user-type-selector">
+                            <option value="general">General</option>
+                            <option value="student">Student</option>
+                            <option value="professional">Professional</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-message">
+                    <div class="welcome-header">
+                        <div class="ai-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <h3>Welcome to DHAN AI! 👋</h3>
+                        <p>Your intelligent Indian financial assistant powered by advanced AI</p>
+                    </div>
+                    
+                    <div class="feature-grid">
+                        <div class="feature-card" onclick="sendQuickMessage('Show me trending stocks today')">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Trending Stocks</span>
+                        </div>
+                        <div class="feature-card" onclick="sendQuickMessage('Best mutual funds for SIP investment')">
+                            <i class="fas fa-piggy-bank"></i>
+                            <span>SIP Funds</span>
+                        </div>
+                        <div class="feature-card" onclick="sendQuickMessage('Latest market news and analysis')">
+                            <i class="fas fa-newspaper"></i>
+                            <span>Market News</span>
+                        </div>
+                        <div class="feature-card" onclick="sendQuickMessage('NSE most active stocks today')">
+                            <i class="fas fa-fire"></i>
+                            <span>Active Stocks</span>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-suggestions">
+                        <h4>💡 Quick Suggestions:</h4>
+                        <div class="suggestion-pills">
+                            <span class="pill" onclick="sendQuickMessage('I have ₹10,000 to invest, suggest portfolio')">₹10K Investment</span>
+                            <span class="pill" onclick="sendQuickMessage('Should I buy Reliance stock now?')">Reliance Analysis</span>
+                            <span class="pill" onclick="sendQuickMessage('Best stocks for long term investment')">Long-term Picks</span>
+                            <span class="pill" onclick="sendQuickMessage('Create budget for ₹50,000 monthly income')">Budget Planning</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mode-controls">
+                        <button class="mode-btn" onclick="switchMode('basic')">📱 Basic</button>
+                        <button class="mode-btn" onclick="switchMode('advanced')">🔧 Advanced</button>
+                        <button class="mode-btn" onclick="switchMode('compare')">⚖️ Compare</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <span>AI is thinking...</span>
+            </div>
+
+            <div class="chat-input-container">
+                <div class="quick-suggestions-bar" id="quickSuggestionsBar">
+                    <span class="quick-suggestion" onclick="sendQuickMessage('Market sentiment today')">📊 Market Sentiment</span>
+                    <span class="quick-suggestion" onclick="sendQuickMessage('Top gainers today')">📈 Top Gainers</span>
+                    <span class="quick-suggestion" onclick="sendQuickMessage('Best dividend stocks')">💰 Dividend Stocks</span>
+                    <span class="quick-suggestion" onclick="sendQuickMessage('Gold price today')">🥇 Gold Price</span>
+                    <span class="quick-suggestion" onclick="sendQuickMessage('Crypto vs stocks')">₿ Crypto Analysis</span>
+                </div>
+                <div class="chat-input-wrapper">
+                    <textarea 
+                        id="chatInput" 
+                        class="chat-input" 
+                        placeholder="Ask me about Indian stocks, NSE/BSE, SIPs, mutual funds, or ₹ budgeting..."
+                        rows="1"></textarea>
+                    <button id="sendBtn" class="send-btn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let messageCount = 0;
+
+        function addMessage(content, isUser = false, modelUsed = null, hasStockData = false) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const welcomeMessage = messagesContainer.querySelector('.welcome-message');
+            const quickSuggestionsBar = document.getElementById('quickSuggestionsBar');
+            
+            if (welcomeMessage && messageCount === 0) {
+                welcomeMessage.style.display = 'none';
+                quickSuggestionsBar.style.display = 'flex';
+            }
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+            
+            let messageHTML = content;
+            
+            if (!isUser && currentMode !== 'basic') {
+                messageHTML += '<div class="message-info">';
+                if (hasStockData) {
+                    messageHTML += '<span><i class="fas fa-chart-line"></i> Live Market Data</span>';
+                }
+                if (modelUsed) {
+                    const badgeClass = modelUsed.includes('gemini') ? 'gemini' : 
+                                     modelUsed.includes('granite') ? 'granite' : 'auto';
+                    messageHTML += `<span class="model-badge ${badgeClass}">${modelUsed.toUpperCase()}</span>`;
+                }
+                messageHTML += '</div>';
+            }
+            
+            messageDiv.innerHTML = messageHTML;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            messageCount++;
+        }
+
+        function showTyping(modelName = 'DHAN AI') {
+            const indicator = document.getElementById('typingIndicator');
+            indicator.style.display = 'flex';
+            indicator.innerHTML = `
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <span>${modelName} is analyzing...</span>
+            `;
+            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+        }
+
+        function hideTyping() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const userType = document.getElementById('userType').value;
+            const selectedModel = document.getElementById('modelSelector').value;
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, true);
+            
+            // Clear input and disable button
+            input.value = '';
+            sendBtn.disabled = true;
+            
+            // Update typing indicator based on selected model
+            const modelNames = {
+                'auto': 'DHAN AI',
+                'gemini': 'Gemini AI',
+                'granite': 'Granite AI'
+            };
+            showTyping(modelNames[selectedModel] || 'DHAN AI');
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        query: message,
+                        user_type: userType,
+                        model: selectedModel
+                    })
+                });
+                
+                const data = await response.json();
+                
+                hideTyping();
+                addMessage(
+                    data.response || 'Sorry, I could not process your request.',
+                    false,
+                    data.model_used,
+                    data.has_stock_data
+                );
+                
+            } catch (error) {
+                hideTyping();
+                addMessage('Sorry, there was an error processing your request. Please try again.', false);
+            }
+            
+            sendBtn.disabled = false;
+            input.focus();
+        }
+
+        function sendQuickMessage(message) {
+            document.getElementById('chatInput').value = message;
+            sendMessage();
+        }
+
+        // Enter key to send message
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Auto-resize textarea
+        document.getElementById('chatInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        let currentMode = 'advanced';
+        let currentTheme = 'default';
+
+        function toggleTheme() {
+            const body = document.body;
+            const themeBtn = document.getElementById('themeToggle');
+            
+            if (currentTheme === 'default') {
+                body.className = 'dark-theme';
+                themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
+                currentTheme = 'dark';
+            } else if (currentTheme === 'dark') {
+                body.className = 'light-theme';
+                themeBtn.innerHTML = '<i class="fas fa-palette"></i>';
+                currentTheme = 'light';
+            } else {
+                body.className = '';
+                themeBtn.innerHTML = '<i class="fas fa-moon"></i>';
+                currentTheme = 'default';
+            }
+            saveSettings();
+        }
+
+        function switchMode(mode) {
+            const body = document.body;
+            const indicator = document.querySelector('.mode-indicator') || createModeIndicator();
+            
+            body.className = body.className.replace(/\b(basic|advanced|compare)-mode\b/g, '');
+            body.classList.add(`${mode}-mode`);
+            
+            currentMode = mode;
+            indicator.textContent = `${mode.toUpperCase()} MODE`;
+            
+            if (mode === 'compare') {
+                document.getElementById('chatMessages').innerHTML = '<div class="welcome-message"><h3>Compare Mode Active</h3><p>Ask the same question to see responses from different AI models side by side!</p></div>';
+            }
+            saveSettings();
+        }
+
+        function createModeIndicator() {
+            const indicator = document.createElement('div');
+            indicator.className = 'mode-indicator';
+            indicator.textContent = 'ADVANCED MODE';
+            document.body.appendChild(indicator);
+            return indicator;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const userType = document.getElementById('userType').value;
+            const selectedModel = document.getElementById('modelSelector').value;
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Clear input immediately
+            input.value = '';
+            input.style.height = 'auto';
+            
+            if (currentMode === 'compare') {
+                await sendCompareMessage(message, userType);
+            } else {
+                await sendSingleMessage(message, userType, selectedModel);
+            }
+            
+            input.focus();
+        }
+
+        async function sendSingleMessage(message, userType, selectedModel) {
+            const sendBtn = document.getElementById('sendBtn');
+            const input = document.getElementById('chatInput');
+            
+            addMessage(message, true);
+            sendBtn.disabled = true;
+            input.value = '';  // Clear input immediately
+            
+            const modelNames = {
+                'auto': 'DHAN AI',
+                'gemini': 'Gemini AI',
+                'granite': 'Granite AI'
+            };
+            showTyping(modelNames[selectedModel] || 'DHAN AI');
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        query: message,
+                        user_type: userType,
+                        model: selectedModel
+                    })
+                });
+                
+                const data = await response.json();
+                
+                hideTyping();
+                addMessage(
+                    data.response || 'Sorry, I could not process your request.',
+                    false,
+                    data.model_used,
+                    data.has_stock_data
+                );
+                
+            } catch (error) {
+                hideTyping();
+                addMessage('Sorry, there was an error processing your request. Please try again.', false);
+            }
+            
+            sendBtn.disabled = false;
+        }
+
+        async function sendCompareMessage(message, userType) {
+            const sendBtn = document.getElementById('sendBtn');
+            const models = ['gemini', 'granite'];
+            
+            addMessage(message, true);
+            sendBtn.disabled = true;
+            
+            const responses = await Promise.all(models.map(async (model) => {
+                try {
+                    const response = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            query: message,
+                            user_type: userType,
+                            model: model
+                        })
+                    });
+                    const data = await response.json();
+                    return { model, data };
+                } catch (error) {
+                    return { model, data: { response: 'Error occurred', model_used: 'error' } };
+                }
+            }));
+            
+            responses.forEach(({ model, data }) => {
+                addMessage(
+                    `**${model.toUpperCase()}:** ${data.response}`,
+                    false,
+                    data.model_used,
+                    data.has_stock_data
+                );
+            });
+            
+            sendBtn.disabled = false;
+        }
+
+        async function saveSettings() {
+            const settings = {
+                theme: currentTheme,
+                mode: currentMode,
+                preferred_model: document.getElementById('modelSelector').value,
+                user_type: document.getElementById('userType').value
+            };
+            
+            try {
+                await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(settings)
+                });
+            } catch (error) {
+                console.log('Settings save failed:', error);
+            }
+        }
+
+        async function loadSettings() {
+            try {
+                const response = await fetch('/api/settings');
+                const settings = await response.json();
+                
+                currentTheme = settings.theme || 'default';
+                currentMode = settings.mode || 'advanced';
+                
+                document.getElementById('modelSelector').value = settings.preferred_model || 'auto';
+                document.getElementById('userType').value = settings.user_type || 'general';
+                
+                // Apply theme
+                const body = document.body;
+                const themeBtn = document.getElementById('themeToggle');
+                if (currentTheme === 'dark') {
+                    body.className = 'dark-theme';
+                    themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
+                } else if (currentTheme === 'light') {
+                    body.className = 'light-theme';
+                    themeBtn.innerHTML = '<i class="fas fa-palette"></i>';
+                }
+                
+                // Apply mode
+                switchMode(currentMode);
+                
+            } catch (error) {
+                console.log('Settings load failed:', error);
+            }
+        }
+
+        // Auto-save settings on change
+        document.addEventListener('change', function(e) {
+            if (e.target.id === 'modelSelector' || e.target.id === 'userType') {
+                saveSettings();
+            }
+        });
+
+        // Focus on input when page loads
+        window.onload = function() {
+            document.getElementById('chatInput').focus();
+            createModeIndicator();
+            loadSettings();
+            
+            // Hide quick suggestions initially
+            document.getElementById('quickSuggestionsBar').style.display = 'none';
+        };
+    </script>
+</body>
+</html>
